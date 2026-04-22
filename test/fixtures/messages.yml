@@ -1,0 +1,14 @@
+hello:
+  content: "Halo semua!"
+  username: "Alice"
+  room_code: "general"
+
+world:
+  content: "Hey, ada yang bisa bantu?"
+  username: "Bob"
+  room_code: "general"
+
+other_room:
+  content: "Ini pesan di room lain"
+  username: "Charlie"
+  room_code: "dev-team"

@@ -4,7 +4,6 @@ development:
 test:
   adapter: test
 
+# Pakai async agar tidak perlu Redis (lebih simpel untuk Render free tier)
 production:
-  adapter: redis
-  url: <%= ENV.fetch("REDIS_URL") { "redis://localhost:6379/1" } %>
-  channel_prefix: chatapp_production
+  adapter: async
