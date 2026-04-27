@@ -38,7 +38,7 @@
       </div>
     <% else %>
       <% @messages.each do |message| %>
-        <div data-message-id="<%= message.id %>" class="flex items-end gap-2">
+        <div data-message-id="<%= message.id %>" data-username="<%= message.username %>" class="flex items-end gap-2">
           <div class="w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-white text-xs font-bold shrink-0">
             <%= message.username.first.upcase %>
           </div>

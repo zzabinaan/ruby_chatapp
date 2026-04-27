@@ -1,7 +1,26 @@
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
-function getUsername() { return localStorage.getItem("chatUsername"); }
-function setUsername(v) { localStorage.setItem("chatUsername", v); }
+const USERNAME_KEY = "chatUsername";
+const USERNAME_TTL = 24 * 60 * 60 * 1000; // 24 jam
+
+function getUsername() {
+  try {
+    const raw = localStorage.getItem(USERNAME_KEY);
+    if (!raw) return null;
+    const { value, expiry } = JSON.parse(raw);
+    if (Date.now() > expiry) {
+      localStorage.removeItem(USERNAME_KEY);
+      return null;
+    }
+    return value;
+  } catch (_) {
+    return null;
+  }
+}
+
+function setUsername(v) {
+  localStorage.setItem(USERNAME_KEY, JSON.stringify({ value: v, expiry: Date.now() + USERNAME_TTL }));
+}
 
 function csrfToken() {
   return document.querySelector('meta[name="csrf-token"]').content;
@@ -85,6 +104,30 @@ async function sendMessage(content, username, roomCode) {
   return true;
 }
 
+function fixServerRenderedMessages(currentUser) {
+  document.querySelectorAll("#messages-container > [data-message-id]").forEach(el => {
+    const msgUsername = el.dataset.username;
+    if (!msgUsername) return;
+
+    const avatar = el.querySelector(".rounded-full");
+    if (avatar) {
+      const correctColor = avatarColor(msgUsername);
+      ["bg-indigo-500","bg-rose-500","bg-emerald-500","bg-amber-500","bg-sky-500","bg-violet-500","bg-pink-500"].forEach(c => avatar.classList.remove(c));
+      avatar.classList.add(correctColor);
+    }
+
+    if (msgUsername !== currentUser) return;
+    el.classList.add("flex-row-reverse");
+    const p = el.querySelector("p");
+    if (p) p.classList.add("text-right");
+    const bubble = el.querySelector(".rounded-2xl");
+    if (bubble) {
+      bubble.classList.remove("bg-slate-700", "text-slate-100", "rounded-bl-sm");
+      bubble.classList.add("bg-indigo-600", "text-white", "rounded-br-sm");
+    }
+  });
+}
+
 function initChat() {
   const username = getUsername();
 
@@ -101,6 +144,7 @@ function initChat() {
   const sendBtn = document.getElementById("send-btn");
 
   document.getElementById("username-display").textContent = username;
+  fixServerRenderedMessages(username);
 
   // Set lastMessageId dari pesan yang di-render server
   const lastEl = container.querySelector("[data-message-id]:last-child");
